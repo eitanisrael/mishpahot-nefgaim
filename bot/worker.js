@@ -288,8 +288,10 @@ export default {
         }),
       }
     );
-    if (!res.ok)
-      return new Response(JSON.stringify({ error: 'שגיאת שירות, נסו שוב' }), { status: 502, headers: { ...cors, 'Content-Type': 'application/json' } });
+    if (!res.ok) {
+      const detail = (await res.text()).slice(0, 300);
+      return new Response(JSON.stringify({ error: 'שגיאת שירות, נסו שוב', status: res.status, detail }), { status: 502, headers: { ...cors, 'Content-Type': 'application/json' } });
+    }
     const data = await res.json();
     const answer = data?.candidates?.[0]?.content?.parts?.map(p => p.text).join('') || 'אין לי תשובה מאומתת לזה במאגר.';
     return new Response(JSON.stringify({ answer }), { headers: { ...cors, 'Content-Type': 'application/json' } });
