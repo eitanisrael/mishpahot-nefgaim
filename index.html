@@ -127,7 +127,7 @@ header{border-bottom:0 !important} .cordw{height:42px; margin-top:-1px; backgrou
 <div class="controls" id="controls">
   <input id="search" type="search" placeholder="חיפוש זכות...">
 </div>
-<div class="playwrap"><button class="playbtn" id="playbtn">אמת או שקר? בדוק את עצמך</button></div>
+<div class="playwrap"><button class="playbtn" id="botOpenTop" style="background:#1a3a5c;padding:16px;font-size:18px">שאלה על זכויות? שאל את העוזר</button></div>
 <div class="grid" id="grid"></div>
 <section id="mokedim">
   <h2>טלפונים ומוקדי שירות</h2>
@@ -326,9 +326,10 @@ if(s==='drag'){const c=document.querySelector('.card.top');c.style.transition='n
 if(s==='res'){locked=false;answer(0);setTimeout(()=>{},300)}
 if(s==='res2'){i=3;draw();locked=false;answer(1)}
 if(s==='end'){i=Q.length-1;score=6;draw();$('nx').onclick();}
-<\/script><!-- ממשק צ'אט לבוט – להדביק לפני </body> באתר, אחרי שה-Worker פעיל.
+<\/script><!-- ממשק צ'אט לבוט – להדביק לפני <script>document.getElementById("botOpenTop").onclick=()=>{document.getElementById("botOpen").click()};</script>
+</body> באתר, אחרי שה-Worker פעיל.
      להחליף את WORKER_URL בכתובת ה-Worker האמיתית. -->
-<div id="botFab" style="position:fixed;bottom:18px;inset-inline-start:18px;z-index:9999">
+<div id="botFab" style="display:none;position:fixed;bottom:18px;inset-inline-start:18px;z-index:9999">
   <button id="botOpen" style="background:#1a3a5c;color:#fff;border:0;border-radius:999px;padding:12px 20px;font-family:Heebo,sans-serif;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.25)">שאלה על זכויות?</button>
 </div>
 <div id="botPanel" hidden style="position:fixed;bottom:76px;inset-inline-start:18px;z-index:9999;width:min(360px,calc(100vw - 36px));background:#fff;border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,.3);font-family:Heebo,sans-serif;overflow:hidden">
