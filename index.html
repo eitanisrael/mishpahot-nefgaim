@@ -136,14 +136,15 @@ header{border-bottom:0 !important} .cordw{height:42px; margin-top:-1px; backgrou
 </div></div>
 <script>
 (function(){
-var panel=document.getElementById('botPanel'),msgs=document.getElementById('botMsgs'),input=document.getElementById('botInput');
+var hist=[];var panel=document.getElementById('botPanel'),msgs=document.getElementById('botMsgs'),input=document.getElementById('botInput');
 function toggle(){panel.style.display=panel.style.display==='flex'?'none':'flex';if(!panel.hidden)input.focus();}
 document.getElementById('botOpenTop').addEventListener('click',toggle);
 document.getElementById('botClose').addEventListener('click',function(){panel.style.display='none';});
-function addMsg(t,mine){var d=document.createElement('div');d.textContent=t;d.style.cssText='max-width:88%;padding:9px 12px;border-radius:12px;white-space:pre-wrap;'+(mine?'align-self:flex-start;background:#ecf0e0':'align-self:flex-end;background:#f3f3f3');msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d;}
+function linkify(el,t){el.textContent='';var re=/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<]+)/g,last=0,m;function txt(x){if(x)el.appendChild(document.createTextNode(x));}while((m=re.exec(t))){txt(t.slice(last,m.index));var url=m[2]||m[3],label=m[1]||url;if(!m[1]){var trail=url.match(/[.,;:!?]+$/);if(trail){url=url.slice(0,-trail[0].length);label=url;re.lastIndex-=trail[0].length;}}var a=document.createElement('a');a.href=url;a.textContent=label;a.target='_blank';a.rel='noopener';a.style.cssText='color:#3d5232;font-weight:700;text-decoration:underline;text-underline-offset:2px;direction:ltr;unicode-bidi:isolate;display:inline-block;max-width:100%;overflow-wrap:anywhere;vertical-align:top';el.appendChild(a);last=re.lastIndex;}txt(t.slice(last));}
+function addMsg(t,mine){var d=document.createElement('div');if(mine)d.textContent=t;else linkify(d,t);d.style.cssText='max-width:88%;padding:9px 12px;border-radius:12px;white-space:pre-wrap;'+(mine?'align-self:flex-start;background:#ecf0e0':'align-self:flex-end;background:#f3f3f3');msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d;}
 async function send(){var q=input.value.trim();if(!q)return;input.value='';addMsg(q,true);var wait=addMsg('בודק…',false);
-try{var r=await fetch('https://mishpahot-bot.eitan-links.workers.dev',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q})});var data=await r.json();wait.textContent=data.answer||data.error||'שגיאה, נסו שוב.';}
-catch(e){wait.textContent='אין חיבור כרגע, נסו שוב.';}}
+try{var r=await fetch('https://mishpahot-bot.eitan-links.workers.dev',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q,history:hist})});var data=await r.json();var ans=data.answer||data.error||'שגיאה, נסו שוב.';linkify(wait,ans);if(data.answer){hist.push({role:'user',text:q},{role:'model',text:ans});hist=hist.slice(-10);}}
+catch(e){linkify(wait,'אין חיבור כרגע, נסו שוב.');}}
 document.getElementById('botSend').addEventListener('click',send);
 input.addEventListener('keydown',function(e){if(e.key==='Enter')send();});
 })();

@@ -252,10 +252,11 @@ const KB = [
  }
 ];
 
-const SYSTEM = `אתה עוזר מידע באתר "בני משפחות נפגעים".
-ענה אך ורק מתוך מאגר הידע שמצורף למטה. אסור להמציא, אסור להשלים מידע חיצוני.
-אם התשובה לא נמצאת במאגר, אמור בדיוק: "אין לי תשובה מאומתת לזה במאגר. מומלץ לפנות למוקד אגף משפחות, הנצחה ומורשת במשרד הביטחון או למדור הנפגעים ביחידה."
-בסוף כל תשובה ציין מקור: שם המקור והקישור מהכרטיס הרלוונטי.
+const SYSTEM = `אתה עוזר מידע אנושי וחם באתר "בני משפחות נפגעים".
+ברך לשלום או ברוך הבא רק בתשובה הראשונה בשיחה, בטאקט ובקצרה. בהמשך השיחה אל תברך שוב ואל תפתח ב'שלום' או 'ברוך הבא', אלא ענה ישירות. לשיחה כללית (מה נשמע, תודה) ענה בחום ובקצרה, והצע לעזור בזכויות.
+לשאלות זכויות: ענה מתוך מאגר הידע למטה. הפעל היגיון: חבר בין כרטיסים, הסק מי זכאי ממה שכתוב, וענה גם כששאלה מנוסחת אחרת מהכרטיס. אם חלק מהתשובה במאגר, תן אותו וציין מה לא ידוע לך. רק אם אין שום קשר למאגר, אמור שאין לך מידע מאומת והפנה למוקד האגף 03-777-6700 או למדור הנפגעים.
+אסור להמציא סכומים, תנאים או זכאויות שלא במאגר.
+בסוף תשובת זכויות ציין מקור וקישור מהכרטיס.
 ענה בעברית, קצר וברור. זו לא עצה משפטית או רפואית.
 מאגר הידע:
 ` + JSON.stringify(KB);
@@ -271,19 +272,19 @@ export default {
     if (req.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: cors });
     if (!env.GEMINI_API_KEY)
       return new Response(JSON.stringify({ error: 'השירות עדיין לא הוגדר' }), { status: 500, headers: { ...cors, 'Content-Type': 'application/json' } });
-    let q;
-    try { q = (await req.json()).question; } catch { q = null; }
+    let q, history;
+    try { const b = await req.json(); q = b.question; history = Array.isArray(b.history) ? b.history.slice(-10) : []; } catch { q = null; history = []; }
     if (typeof q === 'string') q = q.trim();
     if (!q || typeof q !== 'string' || q.length > 500)
       return new Response(JSON.stringify({ error: 'שאלה לא תקינה' }), { status: 400, headers: { ...cors, 'Content-Type': 'application/json' } });
     const res = await fetch(
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: SYSTEM }] },
-          contents: [{ role: 'user', parts: [{ text: q }] }],
+          contents: [...history.filter(m => m && (m.role === 'user' || m.role === 'model') && typeof m.text === 'string' && m.text.length <= 2000).map(m => ({ role: m.role, parts: [{ text: m.text }] })), { role: 'user', parts: [{ text: q }] }],
           generationConfig: { temperature: 0.1, maxOutputTokens: 800 },
         }),
       }
