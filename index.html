@@ -127,23 +127,31 @@ header{border-bottom:0 !important} .cordw{height:42px; margin-top:-1px; backgrou
 <div class="controls" id="controls">
   <input id="search" type="search" placeholder="חיפוש זכות...">
 </div>
-<div class="playwrap"><button class="playbtn" id="botOpenTop" style="background:#3d5232;padding:16px;font-size:18px;user-select:none;-webkit-user-select:none">שאל על זכויות</button></div><div id="botPanel" style="display:none;position:fixed;inset:0;z-index:9999;width:100%;height:100dvh;background:#fff;font-family:Heebo,sans-serif;overflow:hidden;flex-direction:column">
-<div style="background:#3d5232;color:#fff;padding:12px 16px;font-weight:700;display:flex;justify-content:space-between;align-items:center"><span>עוזר זכויות</span><button id="botClose" style="background:none;border:0;color:#fff;font-size:18px;cursor:pointer;line-height:1">✕</button></div>
-<div id="botMsgs" style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:1.5"></div>
-<div style="display:flex;gap:8px;padding:10px;border-top:1px solid #e5e5e5">
-<input id="botInput" placeholder="כתבו שאלה…" style="flex:1;border:1px solid #ccc;border-radius:10px;padding:10px;font-family:inherit">
-<button id="botSend" style="background:#3d5232;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer">שלח</button>
+<div class="playwrap"><button class="playbtn" id="botOpenTop" style="background:#3d5232;padding:16px;font-size:18px;user-select:none;-webkit-user-select:none">שאל על זכויות</button></div><div id="botPanel" style="display:none;position:fixed;inset:0;z-index:9999;width:100%;height:100dvh;background:#f6f7f2;font-family:Heebo,sans-serif;overflow:hidden;flex-direction:column">
+<div style="background:#3d5232;color:#fff;padding:12px 16px;font-weight:700;display:flex;justify-content:space-between;align-items:center"><span>עוזר זכויות<div style="font-size:12px;font-weight:400;opacity:.85">משפחות נפגעים</div></span><button id="botClose" style="background:none;border:0;color:#fff;font-size:18px;cursor:pointer;line-height:1">✕</button></div>
+<div id="botMsgs" style="flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.5"></div>
+<div id="botChips" style="display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 10px"></div><div style="display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #e5e5e5;background:#fff">
+<input id="botInput" placeholder="כתבו שאלה…" style="flex:1;border:1px solid #cfd6c8;border-radius:14px;padding:12px;font-size:16px;min-width:0;font-family:inherit">
+<button id="botSend" style="background:#3d5232;color:#fff;border:0;border-radius:14px;padding:10px 18px;user-select:none;font-weight:700;cursor:pointer">שלח</button>
 </div></div>
 <script>
 (function(){
 var hist=[];var panel=document.getElementById('botPanel'),msgs=document.getElementById('botMsgs'),input=document.getElementById('botInput');
-function toggle(){panel.style.display=panel.style.display==='flex'?'none':'flex';if(!panel.hidden)input.focus();}
+var opened=false;
+function toggle(){panel.style.display=panel.style.display==='flex'?'none':'flex';
+if(panel.style.display==='flex'&&!opened){opened=true;
+addMsg('שלום, אני כאן בשבילך.\nאפשר לשאול על כל זכות, או לבחור נושא:',false);
+var topics=['תגמולים ומענקים','ליווי רגשי','לימודים ותעסוקה','דיור ורכב'];
+var box=document.getElementById('botChips');
+topics.forEach(function(t){var b=document.createElement('button');b.textContent=t;
+b.style.cssText='background:#fff;border:1px solid #3d5232;color:#3d5232;border-radius:999px;padding:8px 14px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;user-select:none';
+b.onclick=function(){input.value='מה הזכויות בנושא '+t+'?';send();};box.appendChild(b);});}}
 document.getElementById('botOpenTop').addEventListener('click',toggle);
 document.getElementById('botClose').addEventListener('click',function(){panel.style.display='none';});
 function linkify(el,t){el.textContent='';var re=/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|\*\*([^*]+)\*\*|(https?:\/\/[^\s<]+)/g,last=0,m;function txt(x){if(x)el.appendChild(document.createTextNode(x));}while((m=re.exec(t))){txt(t.slice(last,m.index));if(m[3]!==undefined){var b=document.createElement('strong');b.style.fontWeight='700';linkify(b,m[3]);el.appendChild(b);}else{var url=m[2]||m[4],label=m[1]||url;if(!m[1]){var trail=url.match(/[.,;:!?]+$/);if(trail){url=url.slice(0,-trail[0].length);label=url;re.lastIndex-=trail[0].length;}}var a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.style.cssText='color:#3d5232;font-weight:700;text-decoration:underline;text-underline-offset:2px;direction:ltr;unicode-bidi:isolate;display:inline-block;max-width:100%;overflow-wrap:anywhere;vertical-align:top';linkify(a,label);el.appendChild(a);}last=re.lastIndex;}txt(t.slice(last));}
-function addMsg(t,mine){var d=document.createElement('div');if(mine)d.textContent=t;else linkify(d,t);d.style.cssText='max-width:88%;padding:9px 12px;border-radius:12px;white-space:pre-wrap;'+(mine?'align-self:flex-start;background:#ecf0e0':'align-self:flex-end;background:#f3f3f3');msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d;}
-async function send(){var q=input.value.trim();if(!q)return;input.value='';addMsg(q,true);var wait=addMsg('בודק…',false);
-try{var r=await fetch('https://mishpahot-bot.eitan-links.workers.dev',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q,history:hist})});var data=await r.json();var ans=data.answer||data.error||'שגיאה, נסו שוב.';linkify(wait,ans);if(data.answer){hist.push({role:'user',text:q},{role:'model',text:ans});hist=hist.slice(-10);}}
+function addMsg(t,mine){var d=document.createElement('div');if(mine)d.textContent=t;else linkify(d,t);d.style.cssText='max-width:88%;padding:11px 13px;border-radius:16px;white-space:pre-wrap;box-shadow:0 1px 2px rgba(0,0,0,.06);'+(mine?'align-self:flex-start;background:#dfe8cf;border-start-start-radius:4px':'align-self:flex-end;background:#fff;border:1px solid #e6eadf;border-start-end-radius:4px');msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d;}
+async function send(){var q=input.value.trim();if(!q)return;var c=document.getElementById('botChips');if(c)c.style.display='none';input.value='';addMsg(q,true);var wait=addMsg('בודק',false);wait.style.opacity='.6';
+try{var r=await fetch('https://mishpahot-bot.eitan-links.workers.dev',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q,history:hist})});var data=await r.json();var ans=data.answer||data.error||'שגיאה, נסו שוב.';wait.style.opacity='1';linkify(wait,ans);if(data.answer){hist.push({role:'user',text:q},{role:'model',text:ans});hist=hist.slice(-10);}}
 catch(e){linkify(wait,'אין חיבור כרגע, נסו שוב.');}}
 document.getElementById('botSend').addEventListener('click',send);
 input.addEventListener('keydown',function(e){if(e.key==='Enter')send();});
